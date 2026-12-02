@@ -40,6 +40,8 @@ Each definition file contains an array of `ecuparam` entries. Each entry defines
 |-------|----------|-------------|
 | `canSpeed` | For CAN | CAN bus speed in kbps (100, 125, 250, 500, 1000) |
 | `address` | For K-line | Array of hex bytes for DS2/KWP initialization |
+| `forceKwp` | No | K-line framing: `false` (default) = DS2, `true` = BMW KWP2000* (`B8` header, XOR checksum), `"iso"` = ISO 14230 KWP2000 (`0x80`+length header, sum checksum, 8N1 at `baudSpeed`, default 10400). Other strings mean DS2; old Gauge.S2 firmware reads any string as `false` |
+| `repeatAddress` | No | K-line telegram sent once on connect and after a lost connection (setup or wake-up, e.g. ISO StartCommunication `81 12 F1 81 05`) |
 | `defaultRate` | No | Poll rate in **Hz** for this file's actively-requested params (0/absent = free-run). Applies to KWP-CAN and OBD sources; legacy `pollMs` (ms period) still works and converts to Hz. Overridable per file via `filelist.json` `{"path": ..., "rate": Hz}` |
 | `ecuparam` | **Yes** | Array of parameter definitions |
 
@@ -226,6 +228,17 @@ For KWP protocol, also add:
 ```json
 {
   "forceKwp": true
+}
+```
+
+ISO 14230 ECUs (BMW Motorrad BMS-K/BMS-KP) use `"forceKwp": "iso"`: the checksum is the sum of all previous bytes,
+the length sits in the format byte (`0x83` = 3 bytes follow) and the ECU is woken by StartCommunication in `repeatAddress`.
+`offset` counts from the response service id (`0x62`), like BMW KWP2000*. Example: `4-Other/bikes/BMW-RnineT-2015-BMSK-kline.json`.
+```json
+{
+  "address": ["0x83", "0x12", "0xF1", "0x22", "0x40", "0x00", "0xE8"],
+  "repeatAddress": ["0x81", "0x12", "0xF1", "0x81", "0x05"],
+  "forceKwp": "iso"
 }
 ```
 

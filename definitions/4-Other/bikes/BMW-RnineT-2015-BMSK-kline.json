@@ -1,0 +1,237 @@
+{
+    // BMW R nine T 2015 — BMS-K engine ECU over K-line (diagnostic socket), address 0x12.
+    // Source: EDIABAS mrbmsk.prg, job STATUS_ANALOG = KWP2000 $22 readDataByCommonIdentifier
+    // $40 00 "Messwerte lesen". mrbmskp/mrbmskp2 (BMS-KP) use the same request and the same
+    // byte layout for every value below, so this file covers both ECU variants.
+    //
+    // The ECU speaks ISO 14230 KWP2000 (EDIABAS concept 0x0C), NOT BMW KWP2000* like
+    // ME7.2/ME9.2: format-byte header (0x83 = address mode + 3 data bytes), additive
+    // checksum, 8N1 line. "forceKwp": "iso" selects all of that (line speed 10400 unless
+    // "baudSpeed" overrides it). repeatAddress = StartCommunication, sent on connect.
+    // interDelay = ISO P3min, the minimum gap before the next request.
+    //
+    // Response: 83/BF F1 12 | 62 40 00 | 60 data bytes | cs. Offsets count from the
+    // 0x62 response SID (data byte N = offset N+3), same convention as ME7.2.json.
+    // All values unsigned big-endian, value = raw * mul + add (PRG MESSWERTE table).
+    //
+    // Combine with BMW-RnineT-2015-BMSKP.json (CAN broadcast) for gear, lights,
+    // fuel and the brake/clutch switches. Headers both files share are fed by
+    // whichever file loads first.
+    "address": ["0x83", "0x12", "0xF1", "0x22", "0x40", "0x00", "0xE8"],
+    "repeatAddress": ["0x81", "0x12", "0xF1", "0x81", "0x05"],
+    "forceKwp": "iso",
+    "interDelay": 55,
+    "ecuparam": [
+        {
+            // d7-8 nmot_w, x0.25
+            "header": "Engine Speed",
+            "unit": "RPM",
+            "offset": 10,
+            "length": 2,
+            "mul": 0.25,
+            "dec": 0,
+            "max": 9000,
+            "min": 0,
+            "flashPoint": 8500
+        },
+        {
+            // d21 wdkba, throttle angle relative to the lower stop
+            "header": "Throttle Position",
+            "unit": "%",
+            "offset": 24,
+            "length": 1,
+            "mul": 0.39216,
+            "dec": 1,
+            "max": 100,
+            "min": 0
+        },
+        {
+            // d15 tmot: engine temperature = oil on the air/oil-cooled boxer (PRG: "Oel (K25)")
+            "header": "Oil Temp",
+            "unit": "°C",
+            "offset": 18,
+            "length": 1,
+            "mul": 0.75,
+            "add": -48,
+            "dec": 0,
+            "max": 160,
+            "min": 20,
+            "flashPoint": 130,
+            "warningPoint": 120,
+            "warningString": "OIL TEMP"
+        },
+        {
+            // d14 tans
+            "header": "Intake Air Temp",
+            "unit": "°C",
+            "offset": 17,
+            "length": 1,
+            "mul": 0.75,
+            "add": -48,
+            "dec": 0,
+            "max": 60,
+            "min": -10
+        },
+        {
+            // d16-17 tmotzyl1_w, cylinder head temperature left (reads invalid if no sensor is fitted)
+            "header": "Cyl Temp Left",
+            "unit": "°C",
+            "offset": 19,
+            "length": 2,
+            "mul": 0.75,
+            "add": -48,
+            "dec": 0,
+            "max": 250,
+            "min": 0
+        },
+        {
+            // d18-19 tmotzyl2_w, cylinder head temperature right
+            "header": "Cyl Temp Right",
+            "unit": "°C",
+            "offset": 21,
+            "length": 2,
+            "mul": 0.75,
+            "add": -48,
+            "dec": 0,
+            "max": 250,
+            "min": 0
+        },
+        {
+            // d20 zwout
+            "header": "Ignition Angle",
+            "unit": "°CRK",
+            "offset": 23,
+            "length": 1,
+            "mul": 0.75,
+            "add": -96,
+            "dec": 1,
+            "max": 50,
+            "min": -10
+        },
+        {
+            // d0-1 te_w, effective injection time
+            "header": "Fuel Inj",
+            "unit": "ms",
+            "offset": 3,
+            "length": 2,
+            "mul": 0.008,
+            "dec": 2,
+            "max": 20,
+            "min": 0
+        },
+        {
+            // d2-3 fr_w, lambda controller output cylinder/bank 1 (1.0 = 0 %)
+            "header": "STFT 1",
+            "unit": "%",
+            "offset": 5,
+            "length": 2,
+            "mul": 0.0030517578125,
+            "add": -100,
+            "dec": 1,
+            "max": 25,
+            "min": -25
+        },
+        {
+            // d4-5 fr2_w, lambda controller output cylinder/bank 2
+            "header": "STFT 2",
+            "unit": "%",
+            "offset": 7,
+            "length": 2,
+            "mul": 0.0030517578125,
+            "add": -100,
+            "dec": 1,
+            "max": 25,
+            "min": -25
+        },
+        {
+            // d24-25 miist_w, indicated engine torque after interventions
+            "header": "Indicated Torque",
+            "unit": "%",
+            "offset": 27,
+            "length": 2,
+            "mul": 0.0015259,
+            "dec": 0,
+            "max": 100,
+            "min": 0
+        },
+        {
+            // d26 ub, terminal 30
+            "header": "Battery Voltage",
+            "alias": "Battery",
+            "unit": "V",
+            "offset": 29,
+            "length": 1,
+            "mul": 0.0942,
+            "dec": 1,
+            "max": 16,
+            "min": 10
+        },
+        {
+            // d53-54 pu_w, 0.0390625 hPa/bit
+            "header": "Ambient Pressure",
+            "unit": "Bar",
+            "offset": 56,
+            "length": 2,
+            "mul": 0.0000390625,
+            "dec": 3,
+            "max": 1.1,
+            "min": 0.7
+        },
+        {
+            // d6 vfzg, vehicle speed from the ABS signal
+            "header": "Vehicle Speed",
+            "unit": "km/h",
+            "offset": 9,
+            "length": 1,
+            "mul": 1.25,
+            "dec": 0,
+            "max": 250,
+            "min": 0
+        },
+        {
+            // d45-46 v_vrad, front wheel from ABS over CAN
+            "header": "W Spd Front",
+            "unit": "km/h",
+            "offset": 48,
+            "length": 2,
+            "mul": 0.0625,
+            "dec": 1,
+            "max": 250,
+            "min": 0
+        },
+        {
+            // d47-48 v_hrad, rear wheel
+            "header": "W Spd Rear",
+            "unit": "km/h",
+            "offset": 50,
+            "length": 2,
+            "mul": 0.0625,
+            "dec": 1,
+            "max": 250,
+            "min": 0
+        },
+        {
+            // d9 nsol
+            "header": "Idle Target",
+            "unit": "RPM",
+            "offset": 12,
+            "length": 1,
+            "mul": 10,
+            "dec": 0,
+            "max": 2000,
+            "min": 0
+        },
+        {
+            // d55 gangi, gearbox shift-drum position; 0 = neutral assumed (unverified on the bike)
+            "header": "Gear",
+            "unit": "",
+            "offset": 58,
+            "length": 1,
+            "dec": 0,
+            "stringLut": [
+                { "x": 0, "y": "N" },
+                { "x": 1, "y": "" }
+            ]
+        }
+    ]
+}
