@@ -344,7 +344,7 @@ Calculate values from other parameters.
 | `lutTable(name, x)` | Lookup table interpolation | `lutTable("Oil Temp", x)` |
 | `map(x, in_min, in_max, out_min, out_max)` | Map range | `map(x, 0, 1023, 0, 100)` |
 | `signed(x, bytes)` | Convert to signed (1 or 2 bytes) | `signed(x, 2)` |
-| `setBrightness(x)` | Set screen brightness (0-100%) | `setBrightness(x)` |
+| `setBrightness(x)` | Faded screen brightness (0-100%); above 100 = auto, the menu Brightness (Gauge.S2 treats it as 100%) | `setBrightness(y ? x : 101)` |
 | `setPwm(x)` | Set PWM on EA pin | `setPwm(x)` |
 | `buttonPress(all, prev, next, confirm)` | Virtual button inputs | `buttonPress(0, x>0, y>0, z>0)` |
 | `sleep(bool)` | Put device to sleep | `sleep(x > 10)` |
@@ -1134,7 +1134,7 @@ Base definition for 3-series and 5-series (1998-2007). Uses CAN bus at 500 kbps.
       "expr": "setBrightness(lutTable('Brightness', x))",
       "x": "Night Lights",
       "lutTable": [
-        { "x": 0, "y": 100 },
+        { "x": 0, "y": 101 },
         { "x": 1, "y": 50 }
       ],
       "hidden": true,

@@ -113,8 +113,9 @@
             "header": "Brightness",
             "expr": "setBrightness(lutTable(\"Brightness\", x))",
             "x": "Night Lights",
+            // Lights off: 101 = auto (the menu Brightness) on current firmware; Gauge.S2 clamps it to 100%.
             "lutTable": [
-                { "x": 0, "y": 100 },
+                { "x": 0, "y": 101 },
                 { "x": 1, "y": 50 }
             ],
             "hidden": true,

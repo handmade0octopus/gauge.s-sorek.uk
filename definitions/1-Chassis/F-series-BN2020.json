@@ -172,7 +172,9 @@
             "hidden": true, "noLog": true
         },
         {
-            "header": "Brightness", "expr": "setBrightness(x)", "x": "Backlight Brightness",
+            // Lights off: 101 = auto (the menu Brightness) on current firmware; Gauge.S2 clamps it to 100%.
+            "header": "Brightness", "expr": "setBrightness(y ? x : 101)",
+            "x": "Backlight Brightness", "y": "Night Lights",
             "hidden": true, "noLog": true
         },
         {
@@ -187,6 +189,21 @@
         {
             "header": "Steering Wheel Button", "canId": "0x1EE",
             "offset": 0, "length": 1, "expr": "buttonPress(0, 0, (x) == 76, 0)",
+            "hidden": true, "noLog": true
+        },
+        {
+            // 0x289 byte 2: 0xE0 off, 0x28 cruise on (ON/OFF), 0x2A limiter on (LIM), 0x2E set request.
+            "header": "Cruise State", "canId": "0x289",
+            "offset": 2, "length": 1, "dec": 0,
+            "hidden": true, "noLog": true
+        },
+        {
+            // 0x189 bytes 2-3: RES 0x10 = OK, rocker up 0x100/0x200 = next, down 0x500/0x600 = previous.
+            // Only while cruise and limiter are off (0xE0): LIM 0x1000 and ON/OFF 0x01 switch them on, never bound.
+            // Calls buttonPress() only around a press, so the cyclic frame never clears 0x1EE's bits.
+            "header": "Cruise Buttons", "canId": "0x189",
+            "offset": 2, "length": 2, "dec": 0,
+            "expr": "(x > 0 || {Cruise Buttons} > 0) ? buttonPress(0, {Cruise State} == 224 && (x == 0x500 || x == 0x600), {Cruise State} == 224 && (x == 0x100 || x == 0x200), {Cruise State} == 224 && x == 0x10) : 0",
             "hidden": true, "noLog": true
         },
         {

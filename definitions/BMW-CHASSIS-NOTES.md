@@ -23,9 +23,11 @@ not invent a source. The optional module input then leaves automatic night mode 
 | BN2020 | 0x21A byte 0 bit 2, `(x & 4) >> 2` | Main Lights |
 
 This user-requested normalization supersedes the earlier name-preservation rule
-for these lighting inputs only. CAN11h's existing Brightness expression references
-the new name and retains its 100%/50% LUT; BN2020 retains Backlight Brightness and
-its existing brightness control. Night-mode dimming is an additional **relative**
+for these lighting inputs only. CAN11h's Brightness expression references the new
+name; its LUT sends 101 (auto) with the lights off and 50% with them on. BN2020 sends
+101 with the lights off and Backlight Brightness (0x202) with them on. 101 means "the
+menu Brightness" on current firmware; Gauge.S2 clamps it to 100%, its old day value
+(2026-12-03). Night-mode dimming is an additional **relative**
 reduction of that base, e.g. 50% × 0.70 = 35%, and never writes the base back.
 
 BN2000's pinned [EXX-BN2000 DBC](https://github.com/superwofy/E9X-M-CAN-Integration-Module/blob/e222aa2efbd5333cb4fb35411f0aa87bcf883f48/CAN%20messages/dbc%20files/EXX-BN2000.dbc)
@@ -170,6 +172,21 @@ not established for every F-series module. Maximum RPM's byte is variant-depende
 the existing intended calibration, now applied correctly, not an independent
 voltmeter calibration. Existing unsourced brake/body/yaw mappings, CAN11h clutch
 polarity and BN2000 steering scaling were not generalized from another variant.
+
+## F-series cruise buttons (2026-12-05, two stationary captures and an in-car test)
+
+`0x189` (200 ms cyclic plus an immediate frame on change, byte 0 CRC, byte 1 alive
+counter) carries the cruise buttons: byte 2 `0x01` ON/OFF, `0x10` RES; byte 3
+`0x01`/`0x02` rocker up first/second detent, `0x05`/`0x06` down, `0x10` LIM.
+`0x289` byte 2 is the state: `0xE0` cruise and limiter off, `0x28` cruise on (ON/OFF),
+`0x2A` limiter on (LIM toggles `0xE0`/`0x2A`), `0x2E` a brief set request. ON/OFF and
+LIM switch the car's systems on; the rocker and RES showed no car reaction while off.
+`Cruise Buttons` therefore binds only while `Cruise State` is `0xE0`: up = next, down =
+previous, RES = OK (click/long = OK, double/triple = special, very long = button
+action). It calls `buttonPress()` only around a press, so the cyclic frame never clears
+the `0x1EE` binding. The first decode (from `canLog-0006` alone) had LIM/RES and the
+off state swapped; the user's in-car test and `canLog-0011` corrected it. Not yet
+seen: driving with cruise holding a speed.
 
 ## BN2020 PT-CAN accessory sleep / wake (2026-10-18)
 
