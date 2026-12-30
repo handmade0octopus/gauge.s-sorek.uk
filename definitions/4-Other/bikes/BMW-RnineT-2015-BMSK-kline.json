@@ -47,6 +47,7 @@
         },
         {
             // d15 tmot: engine temperature = oil on the air/oil-cooled boxer (PRG: "Oel (K25)")
+            // oil leaving the engine, before the cooler: 105-130 riding, 140 in traffic; the byte ends at 143.25
             "header": "Oil Temp",
             "unit": "°C",
             "offset": 18,
@@ -56,8 +57,8 @@
             "dec": 0,
             "max": 160,
             "min": 20,
-            "flashPoint": 130,
-            "warningPoint": 120,
+            "flashPoint": 143,
+            "warningPoint": 140,
             "warningString": "OIL TEMP"
         },
         {
