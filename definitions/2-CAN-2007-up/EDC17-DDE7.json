@@ -1,5 +1,9 @@
 {
-    // BMW EDC17 (DDE7.01/7.41 — N47, N57, B47; F15/F20/F30/F45/F56) — UDS-over-CAN dynamic DID.
+    // BMW EDC17 (SGBD d70bx7a0 / d75bx7a0: B47, and the last N47/N57, N47O1/N57O1 and N47T1/N57T1;
+    // F15/F20/F25/F30/F45/F56) — UDS-over-CAN dynamic DID.
+    // Earlier N47/N57 (SGBD d72n47a0, d73n57a0, d73n57e0) scale MAP, Fuel Pressure and Air Mass per
+    // cyl differently: EDC17-DDE7-N47-N57.json. To tell them apart: ignition on, engine off, MAP
+    // must equal Ambient Pressure (about 1 Bar). About 1.6 Bar here means the other file.
     // Protocol (captured from live d70bx7a0 session):
     //   1. 10 03              — extended diagnostic session (kwpInit)
     //   2. 2C 03 F3 03        — clear dynamic DID 0xF303 (firmware BOSCH init)

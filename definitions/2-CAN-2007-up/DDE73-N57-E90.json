@@ -24,7 +24,7 @@
         { "header": "Intake Air Temp",    "unit": "°C",    "kwpCan": "0x0772", "length": 2, "reverseEndianness": false, "mul": 0.1, "add": -273.14 },
         { "header": "MAP", "unit": "Bar",   "kwpCan": "0x076D", "length": 2, "reverseEndianness": false, "mul": 9.1554e-05 },
         { "header": "Target MAP", "unit": "Bar", "kwpCan": "0x01F4", "length": 2, "reverseEndianness": false, "mul": 9.1554e-05 },
-        { "header": "Ambient Pressure", "unit": "Bar", "kwpCan": "0x0C1E", "length": 1, "mul": 0.002352941, "add": 600 },
+        { "header": "Ambient Pressure", "unit": "Bar", "kwpCan": "0x0C1E", "length": 1, "mul": 0.002352941, "add": 0.6 },
         { "header": "Fuel Pressure",  "unit": "Bar",   "kwpCan": "0x0676", "length": 1, "mul": 7.843137 },
         { "header": "Fuel Pressure Target", "unit": "Bar", "kwpCan": "0x0641", "length": 2, "reverseEndianness": false, "mul": 0.045777 },
         { "header": "EGT Pre-Cat",    "unit": "°C",    "kwpCan": "0x041E", "length": 2, "reverseEndianness": false, "mul": 0.031281, "add": -50 },

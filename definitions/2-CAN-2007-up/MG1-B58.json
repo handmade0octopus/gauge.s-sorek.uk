@@ -53,7 +53,7 @@
         { "header": "Torque",  "unit": "Nm",   "kwpCan": "0x4617", "length": 2, "reverseEndianness": false, "signed": true, "mul": 0.1 },
         { "header": "Lambda Setpoint", "unit": "λ",   "kwpCan": "0x5816", "length": 2, "reverseEndianness": false, "mul": 0.000244140625 },
         { "header": "Throttle Position",            "unit": "%",    "kwpCan": "0x4600", "length": 2, "reverseEndianness": false, "signed": true, "mul": 0.0078125, "skipIfExists": "Throttle Position" },
-        { "header": "Coolant Temp",   "unit": "°C",   "kwpCan": "0x4300", "length": 1, "mul": 0.75, "add": -48, "skipIfExists": "Coolant Temp" },
+        { "header": "Coolant Temp",   "unit": "°C",   "kwpCan": "0x4300", "length": 2, "reverseEndianness": false, "signed": true, "mul": 0.1, "add": -273.14, "skipIfExists": "Coolant Temp" },
         { "header": "Oil Temp",       "unit": "°C",   "kwpCan": "0x4402", "length": 2, "reverseEndianness": false, "mul": 0.75, "add": -48 },
         { "header": "MAP Sensor",   "unit": "Bar",  "kwpCan": "0x4205", "length": 2, "reverseEndianness": false, "mul": 7.8125e-05 },
         { "header": "Boost",          "unit": "Bar",  "x": "MAP", "y": "Ambient Pressure", "expr": "x-y" },

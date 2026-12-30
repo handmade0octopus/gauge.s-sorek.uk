@@ -171,7 +171,8 @@
             "unit": "°C",
             "kwpCan": "0x581E",
             "length": 1,
-            "mul": 0.390625
+            "mul": 0.75,
+            "add": -48
         },
         {
             "header": "Coolant Temp",
@@ -179,7 +180,7 @@
             "kwpCan": "0x4300",
             "length": 1,
             "mul": 0.75,
-            "add": -47
+            "add": -48
         },
         {
             "header": "Oil Temp",
