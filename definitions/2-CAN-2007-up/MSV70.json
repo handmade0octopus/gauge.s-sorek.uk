@@ -78,8 +78,8 @@
             "unit": "°CRK",
             "kwpCan": "0x581A",
             "length": 1,
-            "mul": 0.375,
-            "add": 60
+            "mul": 0.4,
+            "add": 50
         },
         {
             "header": "Vanos Exhaust",
@@ -94,8 +94,8 @@
             "unit": "°CRK",
             "kwpCan": "0x581B",
             "length": 1,
-            "mul": 0.375,
-            "add": 60
+            "mul": 0.4,
+            "add": 50
         },
         {
             "header": "Vanos Exhaust Setpoint",

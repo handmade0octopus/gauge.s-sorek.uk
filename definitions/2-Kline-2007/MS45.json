@@ -54,7 +54,7 @@
         {
             "header": "Engine Load",
             "unit": "mg/str",
-            "offset": 45,
+            "offset": 34,
             "length": 2,
             "mul": 0.021194458
         },
@@ -77,7 +77,7 @@
             "unit": "Bar",
             "offset": 12,
             "length": 1,
-            "mul": 0.2068428
+            "mul": 0.03
         },
         {
             "header": "Mass Airflow",
@@ -92,55 +92,55 @@
             "unit": "Bar",
             "offset": 31,
             "length": 1,
-            "mul": 0.001
+            "mul": 0.01
         },
         {
             "header": "MAF V",
             "unit": "V",
             "offset": 30,
-            "length": 2,
+            "length": 1,
             "mul": 0.01953
         },
         {
             "header": "Knock Cyl 1",
             "unit": "V",
             "offset": 20,
-            "mul": 0.000077821,
+            "mul": 0.01953,
             "max": 5
         },
         {
             "header": "Knock Cyl 2",
             "unit": "V",
             "offset": 21,
-            "mul": 0.000077821,
+            "mul": 0.01953,
             "max": 5
         },
         {
             "header": "Knock Cyl 3",
             "unit": "V",
             "offset": 22,
-            "mul": 0.000077821,
+            "mul": 0.01953,
             "max": 5
         },
         {
             "header": "Knock Cyl 4",
             "unit": "V",
             "offset": 23,
-            "mul": 0.000077821,
+            "mul": 0.01953,
             "max": 5
         },
         {
             "header": "Knock Cyl 5",
             "unit": "V",
             "offset": 24,
-            "mul": 0.000077821,
+            "mul": 0.01953,
             "max": 5
         },
         {
             "header": "Knock Cyl 6",
             "unit": "V",
             "offset": 25,
-            "mul": 0.000077821,
+            "mul": 0.01953,
             "max": 5
         },
         {
@@ -158,8 +158,8 @@
             "offset": 11,
             "max": -80,
             "min": -105,
-            "mul": 0.375,
-            "add": -60
+            "mul": -0.375,
+            "add": -40
         },
         {
             "header": "Throttle Position",

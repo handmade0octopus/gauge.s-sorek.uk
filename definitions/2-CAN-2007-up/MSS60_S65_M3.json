@@ -13,8 +13,10 @@
         {
             "header": "Load",
             "unit": "%",
-            "kwpCan": "0x5804",
-            "mul": 0.390625
+            "kwpCan": "0x5801",
+            "length": 2,
+            "reverseEndianness": false,
+            "expr": "signed(x, 2)*0.01"
         },
         {
             "header": "Torque",

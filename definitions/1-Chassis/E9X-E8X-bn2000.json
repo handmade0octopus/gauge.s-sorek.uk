@@ -147,7 +147,8 @@
             ]
         },
         {
-            // For the diesels. "Gear" of the petrol engine files replaces it: with a manual gearbox that is the engine's.
+            // With every engine. "-" with a manual gearbox: only the engine knows that gear, so the petrol engine files
+            // replace this one.
             "header": "Gear",
             "unit": "",
             "canId": "0x0BA",

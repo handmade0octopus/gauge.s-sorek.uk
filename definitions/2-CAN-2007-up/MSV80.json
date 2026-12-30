@@ -145,7 +145,7 @@
         },
         {
             "header": "VVT Setpoint",
-            "unit": "°CRK",
+            "unit": "%",
             "kwpCan": "0x58A0",
             "mul": 0.390625
         },

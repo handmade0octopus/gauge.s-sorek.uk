@@ -125,7 +125,8 @@
                 { "x":   -2.0 , "y": "R" },
                 { "x":   -1.0 , "y": "P" },
                 { "x":    0.0 , "y": ""  }
-            ]
+            ],
+            "replace": true // the chassis file has a Gear of the original gearbox
         },
         {
             "header": "Shifter Status", // Various values depending on shifter

@@ -202,8 +202,9 @@ engine files shows `Gearbox Gear` unless that is 0, else the engine's own value,
 socket have a gear too. The engine's value alone is not enough with an automatic: MEVD17.2 and MG1 stop at 6 and say 7 in
 reverse, the MSD80 says 0 in reverse and in P.
 
-- BN2000 diesels have no gear in their engine files. For them the chassis file has a `Gear` of its own, "-" (-3) until a
-  gearbox says one. The petrol files replace it (`"replace": true`), in either load order.
+- Both chassis files have a `Gear` of their own, so it works with every engine file, diesels too, and without one: "-" (-3)
+  until a gearbox says one. The petrol engine files and those of the two gearbox controllers (Turbolamik, CANTCU) replace
+  it (`"replace": true`), in either load order.
 - `Trans Mode` is the lever: `0x3FD` offset 2 (BN2020), `0x1D2` offset 0 (BN2000, `Gear` until 2026-12-30).
 
 Seen on cars: BN2020 P, R, N and 1st to 6th (F31 340i), BN2000 only P (E91 335i, standing). The rest is from the documents of

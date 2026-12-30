@@ -93,7 +93,6 @@
             "offset": 5, "length": 1, "add": -48, "dec": 0
         },
         // The gear an automatic gearbox reports (1 to 8, -1 = R, -2 = P); 0 = N, or a car without one.
-        // "Gear" of the engine files uses it: the engine's own value stops at 6.
         { "header": "Gearbox Gear", "value": 0, "hidden": true, "noLog": true },
         {
             "header": "Current Gear", "unit": "", "canId": "0x3F9",
@@ -104,6 +103,16 @@
                 { "x": 5, "y": "1" }, { "x": 6, "y": "2" }, { "x": 7, "y": "3" },
                 { "x": 8, "y": "4" }, { "x": 9, "y": "5" }, { "x": 10, "y": "6" },
                 { "x": 11, "y": "7" }, { "x": 12, "y": "8" }, { "x": 15, "y": "Unavailable" }
+            ]
+        },
+        {
+            // With every engine. "-" with a manual gearbox: only the engine knows that gear, so the petrol engine
+            // files replace this one (they use "Gearbox Gear" too: the engine's own value stops at 6).
+            "header": "Gear", "unit": "", "canId": "0x3F9",
+            "offset": 6, "length": 1, "dec": 0, "value": -3,
+            "expr": "(x&15)>=5 && (x&15)<=12 ? (x&15)-4 : ((x&15)==2 ? -1 : ((x&15)==3 ? -2 : ((x&15)==1 ? 0 : -3)))",
+            "stringLut": [
+                { "x": -3, "y": "-" }, { "x": -2, "y": "P" }, { "x": -1, "y": "R" }, { "x": 0, "y": "N" }, { "x": 1, "y": "" }
             ]
         },
         {
