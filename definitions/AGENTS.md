@@ -93,6 +93,8 @@ Imperial conversion belongs in `4-Other/imperial.json`, using `Vehicle Speed`.
 | `Fuel Pressure Target` | Bar | Target Rail Pressure, Rail press set |
 | `Ambient Pressure` | Bar | Atmospheric Pressure, Barometric Pressure, Air Pressure |
 | `Night Lights` | bool (0/1) | Interior Night Lighting (CAN11h), Main Lights (BN2020) |
+| `Gear` | - | The gear: 1 to 8, 0 = N, -1 = R, -2 = P, -3 = nobody says one; with an automatic what the gearbox says (`BMW-CHASSIS-NOTES.md` "Gear") |
+| `Trans Mode` | - | The lever of an automatic (P, R, N, D, S/M), not the gear |
 
 ### MAP / Boost availability rule
 

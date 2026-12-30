@@ -32,7 +32,8 @@
         // The engine's own gear stops at 6, 7 = R (MEVD17.2 p. 3782); "Gearbox Gear" comes from F-series-BN2020 with an automatic.
         { "header": "Gear",           "unit": "G",    "kwpCan": "0x5881", "length": 1, "dec": 0,
           "expr": "{Gearbox Gear}!=0 ? {Gearbox Gear} : (x==7 ? -1 : x)",
-          "stringLut": [ { "x": -2, "y": "P" }, { "x": -1, "y": "R" }, { "x": 0, "y": "N" }, { "x": 1, "y": "" } ] },
+          "stringLut": [ { "x": -2, "y": "P" }, { "x": -1, "y": "R" }, { "x": 0, "y": "N" }, { "x": 1, "y": "" } ],
+          "replace": true },
         { "header": "Ignition Cyl 1", "unit": "°CRK", "kwpCan": "0x4A49", "length": 2, "reverseEndianness": false, "signed": true, "mul": 0.1 },
         { "header": "Ignition Cyl 2", "unit": "°CRK", "kwpCan": "0x4A4A", "length": 2, "reverseEndianness": false, "signed": true, "mul": 0.1 },
         { "header": "Ignition Cyl 3", "unit": "°CRK", "kwpCan": "0x4A4C", "length": 2, "reverseEndianness": false, "signed": true, "mul": 0.1 },

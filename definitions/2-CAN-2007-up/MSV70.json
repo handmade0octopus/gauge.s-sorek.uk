@@ -141,10 +141,15 @@
             "mul": 0.29296875
         },
         {
+            // "Gearbox Gear" is what an automatic or a DKG says itself (E9X-E8X-bn2000); a manual gearbox says nothing.
             "header": "Gear",
             "kwpCan": "0x5881",
             "length": 1,
-            "mul": 1
+            "mul": 1,
+            "dec": 0,
+            "expr": "{Gearbox Gear}!=0 ? {Gearbox Gear} : x",
+            "stringLut": [ { "x": -2, "y": "P" }, { "x": -1, "y": "R" }, { "x": 0, "y": "N" }, { "x": 1, "y": "" } ],
+            "replace": true
         }
     ]
 }

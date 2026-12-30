@@ -188,6 +188,27 @@ the `0x1EE` binding. The first decode (from `canLog-0006` alone) had LIM/RES and
 off state swapped; the user's in-car test and `canLog-0011` corrected it. Not yet
 seen: driving with cruise holding a speed.
 
+## Gear (2026-12-30)
+
+An automatic or a DKG sends the gear it has, a manual gearbox sends nothing:
+
+| Cars | Frame | Code in the lower half of the byte |
+|---|---|---|
+| BN2020 | `0x3F9`, offset 6 | 1 N, 2 R, 3 P, 5 to 12 = 1st to 8th, 15 = no signal (manual) |
+| BN2000 | `0x0BA`, offset 0 | the same, 5 to 11 = 1st to 7th |
+
+`Current Gear` is that code. It also sets the hidden `Gearbox Gear`: 1 to 8, 0 = N, -1 = R, -2 = P. `Gear` in the petrol
+engine files shows `Gearbox Gear` unless that is 0, else the engine's own value, so manual cars and a gauge on the OBD
+socket have a gear too. The engine's value alone is not enough with an automatic: MEVD17.2 and MG1 stop at 6 and say 7 in
+reverse, the MSD80 says 0 in reverse and in P.
+
+- BN2000 diesels have no gear in their engine files. For them the chassis file has a `Gear` of its own, "-" (-3) until a
+  gearbox says one. The petrol files replace it (`"replace": true`), in either load order.
+- `Trans Mode` is the lever: `0x3FD` offset 2 (BN2020), `0x1D2` offset 0 (BN2000, `Gear` until 2026-12-30).
+
+Seen on cars: BN2020 P, R, N and 1st to 6th (F31 340i), BN2000 only P (E91 335i, standing). The rest is from the documents of
+the engine ECUs, which take the gear from the same frames: MEVD17.2 p. 3782, MSD80 pp. 6861 and 9377, ME9.2 p. 1803.
+
 ## BN2020 PT-CAN accessory sleep / wake (2026-10-18)
 
 The common `1-Chassis/F-series-BN2020.json` retains the legacy **0x130**
