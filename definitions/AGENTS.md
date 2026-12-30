@@ -43,7 +43,8 @@ Each definition file contains an array of `ecuparam` entries. Each entry defines
 | `forceKwp` | No | K-line framing: `false` (default) = DS2, `true` = BMW KWP2000* (`B8` header, XOR checksum), `"iso"` = ISO 14230 KWP2000 (`0x80`+length header, sum checksum, 8N1 at `baudSpeed`, default 10400). Other strings mean DS2; old Gauge.S2 firmware reads any string as `false` |
 | `repeatAddress` | No | K-line telegram sent once on connect and after a lost connection (setup or wake-up, e.g. ISO StartCommunication `81 12 F1 81 05`) |
 | `defaultRate` | No | Poll rate in **Hz** for this file's actively-requested params (0/absent = free-run). Applies to KWP-CAN and OBD sources; legacy `pollMs` (ms period) still works and converts to Hz. Overridable per file via `filelist.json` `{"path": ..., "rate": Hz}` |
-| `ecuparam` | **Yes** | Array of parameter definitions |
+| `flowDelay` | No | KWP-CAN: ms the ECU is asked to wait between the frames of an answer (default 2). `0` = as fast as it can. A real MSV80 makes 10 ms of the 2: 24 values come 20 times a second, 42 come 10 times; with `0` the 24 come 100 times. Beside an OBD2 file that leaves the ECU no time for OBD2: give the file a `defaultRate` too (`MSV80.json`: 20) |
+| `ecuparam` | **Yes** | Array of parameter definitions. KWP-CAN reads at most 42 of them with `"kwpMode": "0xF0"` (the default: MSV80, MSD80; with more, firmware up to 3.15454 crashes at every start, newer firmware leaves the rest at 0), 64 on ECUs with several blocks |
 
 **Rate semantics**: params from a rate-limited file are grouped into their own dynDID block(s) on BOSCH/multi-block ECUs (e.g. MG1 main file + a `"defaultRate": 0.1` temperatures file = temps polled once per 10s in their own block). On single-telegram ECUs (TELE/MSV80) all params share one telegram polled at the fastest rate present. OBD PIDs from a rate-limited file are requested at that rate in the round-robin. Passive sources (broadcast `canId` listeners, analog) are never rate-limited. KWP-CAN rates only apply while an OBD2 file is also loaded (OBD coexistence) — a KWP-only filelist always free-runs at ECU answer speed.
 
@@ -232,7 +233,8 @@ For KWP protocol, also add:
 ```
 
 ISO 14230 ECUs (BMW Motorrad BMS-K/BMS-KP) use `"forceKwp": "iso"`: the checksum is the sum of all previous bytes,
-the length sits in the format byte (`0x83` = 3 bytes follow) and the ECU is woken by StartCommunication in `repeatAddress`.
+the length sits in the format byte (`0x83` = 3 bytes follow) and the ECU is woken by StartCommunication in `repeatAddress`
+(the firmware sends the ISO fast-init pulse, 25 ms low and 25 ms high, in front of it).
 `offset` counts from the response service id (`0x62`), like BMW KWP2000*. Example: `4-Other/bikes/BMW-RnineT-2015-BMSK-kline.json`.
 ```json
 {
@@ -346,7 +348,7 @@ Calculate values from other parameters.
 | `signed(x, bytes)` | Convert to signed (1 or 2 bytes) | `signed(x, 2)` |
 | `setBrightness(x)` | Faded screen brightness (0-100%); above 100 = auto, the menu Brightness (Gauge.S2 treats it as 100%) | `setBrightness(y ? x : 101)` |
 | `setPwm(x)` | Set PWM on EA pin | `setPwm(x)` |
-| `buttonPress(all, prev, next, confirm)` | Virtual button inputs | `buttonPress(0, x>0, y>0, z>0)` |
+| `buttonPress(all, prev, next, confirm)` | Virtual button inputs; several definitions/holders may call it, their buttons are combined (a call with zeros releases only that holder's buttons) | `buttonPress(0, x>0, y>0, z>0)` |
 | `sleep(bool)` | Put device to sleep | `sleep(x > 10)` |
 
 ---

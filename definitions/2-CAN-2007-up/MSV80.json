@@ -1,6 +1,10 @@
 {
     "obdRefresh": 100,
     "canSpeed": 500,
+    // The whole answer at once: 100 readings a second on a real MSV80 (with the usual 2 ms between the frames it is 20).
+    "flowDelay": 0,
+    // Counts only beside an OBD2 file: 20 a second leave the ECU time to answer OBD2 too.
+    "defaultRate": 20,
     "ecuparam": [
         {
             "header": "Engine Speed",
