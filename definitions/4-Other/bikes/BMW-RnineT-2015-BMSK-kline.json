@@ -10,13 +10,16 @@
     // "baudSpeed" overrides it). repeatAddress = StartCommunication, sent on connect.
     // interDelay = ISO P3min, the minimum gap before the next request.
     //
-    // Response: 83/BF F1 12 | 62 40 00 | 60 data bytes | cs. Offsets count from the
+    // Response: BF F1 12 | 62 40 00 | 60 data bytes | cs (BMS-K), 80 F1 12 41 | 62 40 00 |
+    // 62 data bytes | cs (BMS-KP: the intake flap at the end). Offsets count from the
     // 0x62 response SID (data byte N = offset N+3), same convention as ME7.2.json.
     // All values unsigned big-endian, value = raw * mul + add (PRG MESSWERTE table).
     //
     // Combine with BMW-RnineT-2015-BMSKP.json (CAN broadcast) for gear, lights,
     // fuel and the brake/clutch switches. Headers both files share are fed by
     // whichever file loads first.
+    // The ECU has a second block of values ($22 $40 11: exhaust flap, fuel pressure, valve
+    // service), not read here.
     "address": ["0x83", "0x12", "0xF1", "0x22", "0x40", "0x00", "0xE8"],
     "repeatAddress": ["0x81", "0x12", "0xF1", "0x81", "0x05"],
     "forceKwp": "iso",
@@ -108,6 +111,40 @@
             "dec": 1,
             "max": 50,
             "min": -10
+        },
+        {
+            // d27-28 rkrn_w[0], the knock sensor's noise level at cylinder 1. It rises with the engine speed and
+            // the ECU wants it between two limits (a dead sensor stays low); it does not count knocks
+            "header": "Knock 1",
+            "unit": "V",
+            "offset": 30,
+            "length": 2,
+            "mul": 0.019531,
+            "dec": 2,
+            "max": 5,
+            "min": 0
+        },
+        {
+            // d29-30 rkrn_w[1], the same at cylinder 2 (d31-34: cylinders 3 and 4 of other bikes)
+            "header": "Knock 2",
+            "unit": "V",
+            "offset": 32,
+            "length": 2,
+            "mul": 0.019531,
+            "dec": 2,
+            "max": 5,
+            "min": 0
+        },
+        {
+            // d35-36 szout_w, how long the coils are charged
+            "header": "Ignition Dwell",
+            "unit": "ms",
+            "offset": 38,
+            "length": 2,
+            "mul": 0.001,
+            "dec": 2,
+            "max": 5,
+            "min": 0
         },
         {
             // d0-1 te_w, effective injection time
@@ -220,6 +257,29 @@
             "mul": 10,
             "dec": 0,
             "max": 2000,
+            "min": 0
+        },
+        {
+            // d49-50 st_cur_pos[0], idle actuator, 0 to 204 steps. Left and right as in BMW's job that reads them;
+            // its actuator test says it the other way round (not yet seen on a bike)
+            "header": "Idle Stepper Left",
+            "unit": "steps",
+            "offset": 52,
+            "length": 2,
+            "mul": 0.1,
+            "dec": 0,
+            "max": 204,
+            "min": 0
+        },
+        {
+            // d51-52 st_cur_pos[1]
+            "header": "Idle Stepper Right",
+            "unit": "steps",
+            "offset": 54,
+            "length": 2,
+            "mul": 0.1,
+            "dec": 0,
+            "max": 204,
             "min": 0
         },
         {

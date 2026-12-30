@@ -42,7 +42,7 @@ Each definition file contains an array of `ecuparam` entries. Each entry defines
 | `address` | For K-line | Array of hex bytes for DS2/KWP initialization |
 | `forceKwp` | No | K-line framing: `false` (default) = DS2, `true` = BMW KWP2000* (`B8` header, XOR checksum), `"iso"` = ISO 14230 KWP2000 (`0x80`+length header, sum checksum, 8N1 at `baudSpeed`, default 10400). Other strings mean DS2; old Gauge.S2 firmware reads any string as `false` |
 | `repeatAddress` | No | K-line telegram sent once on connect and after a lost connection (setup or wake-up, e.g. ISO StartCommunication `81 12 F1 81 05`) |
-| `defaultRate` | No | Poll rate in **Hz** for this file's actively-requested params (0/absent = free-run). Applies to KWP-CAN and OBD sources; legacy `pollMs` (ms period) still works and converts to Hz. Overridable per file via `filelist.json` `{"path": ..., "rate": Hz}` |
+| `defaultRate` | No | Poll rate in **Hz** for this file's actively-requested params (0/absent = free-run). Applies to KWP-CAN and OBD sources and, from firmware 3.16, to a K-line file as a whole; legacy `pollMs` (ms period) still works and converts to Hz. Overridable per file via `filelist.json` `{"path": ..., "rate": Hz}` |
 | `flowDelay` | No | KWP-CAN: ms the ECU is asked to wait between the frames of an answer (default 2). `0` = as fast as it can. A real MSV80 makes 10 ms of the 2: 24 values come 20 times a second, 42 come 10 times; with `0` the 24 come 100 times. Beside an OBD2 file that leaves the ECU no time for OBD2: give the file a `defaultRate` too (`MSV80.json`: 20) |
 | `ecuparam` | **Yes** | Array of parameter definitions. KWP-CAN reads at most 42 of them with `"kwpMode": "0xF0"` (the default: MSV80, MSD80; with more, firmware up to 3.15454 crashes at every start, newer firmware leaves the rest at 0), 64 on ECUs with several blocks |
 
@@ -238,6 +238,9 @@ ISO 14230 ECUs (BMW Motorrad BMS-K/BMS-KP) use `"forceKwp": "iso"`: the checksum
 the length sits in the format byte (`0x83` = 3 bytes follow) and the ECU is woken by StartCommunication in `repeatAddress`
 (the firmware sends the ISO fast-init pulse, 25 ms low and 25 ms high, in front of it).
 `offset` counts from the response service id (`0x62`), like BMW KWP2000*. Example: `4-Other/bikes/BMW-RnineT-2015-BMSK-kline.json`.
+Another block of the same ECU goes into a file of its own without `repeatAddress`: the main file wakes the ECU. Up to four
+K-line files are asked in turn, so each more makes the others come less often. Give a file of slow values a `"defaultRate"`
+(firmware 3.16): with `1` it is asked once a second and the others keep nearly all their speed.
 ```json
 {
   "address": ["0x83", "0x12", "0xF1", "0x22", "0x40", "0x00", "0xE8"],
